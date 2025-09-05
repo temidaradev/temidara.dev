@@ -40,7 +40,24 @@
         return marked(fallbackContent);
       }
 
-      return marked(text);
+      const htmlContent = marked(text);
+
+      const filteredContent = htmlContent
+        .replace(/<video[^>]*>.*?<\/video>/gis, "")
+        .replace(/<iframe[^>]*>.*?<\/iframe>/gis, "")
+        .replace(/<embed[^>]*\/?>/gis, "")
+        .replace(/<object[^>]*>.*?<\/object>/gis, "")
+        .replace(/<source[^>]*\/?>/gis, "")
+        .replace(
+          /https:\/\/github\.com\/user-attachments\/assets\/[^\s<>"]*/gi,
+          ""
+        )
+        .replace(
+          /!\[.*?\]\(https:\/\/github\.com\/user-attachments\/assets\/[^)]*\)/gi,
+          ""
+        );
+
+      return filteredContent;
     } catch (e) {
       console.error("Error fetching content:", e);
       return marked(fallbackContent);
